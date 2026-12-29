@@ -1,0 +1,64 @@
+{
+  "employees": [
+    {
+      "id": 1,
+      "username": "arun.kumar",
+      "employeeId": "EMP101",
+      "firstname": "Arun",
+      "lastname": "Kumar",
+      "preferredName": "Arun",
+      "email": "arun.kumar@company.com",
+      "department": "IT",
+      "location": "Chennai",
+      "employeeType": "Employee",
+      "company": "ABC Technologies",
+      "description": "Employee - IT",
+      "status": "active"
+    },
+    {
+      "id": 2,
+      "username": "priya.sharma",
+      "employeeId": "EMP102",
+      "firstname": "Priya",
+      "lastname": "Sharma",
+      "preferredName": "Priya",
+      "email": "priya.sharma@company.com",
+      "department": "HR",
+      "location": "Bengaluru",
+      "employeeType": "Employee",
+      "company": "ABC Technologies",
+      "description": "Employee - HR",
+      "status": "active"
+    },
+    {
+      "id": 3,
+      "username": "rahul.raj",
+      "employeeId": "EMP103",
+      "firstname": "Rahul",
+      "lastname": "Raj",
+      "preferredName": "Rahul",
+      "email": "rahul.raj@external.company.com",
+      "department": "Finance",
+      "location": "Hyderabad",
+      "employeeType": "Contractor",
+      "company": "ABC Technologies",
+      "description": "Contractor - Finance",
+      "status": "active"
+    },
+    {
+      "username": "hariharan.mani",
+      "employeeId": "CDW112",
+      "firstname": "Hari",
+      "lastname": "Haran",
+      "preferredName": "Hari",
+      "email": "Hariharan.mani@cdw11.com",
+      "department": "IT",
+      "location": "Chennai",
+      "employeeType": "FTE",
+      "company": "CDW",
+      "description": "FTE-CHENNAI",
+      "status": "ACTIVE",
+      "id": 4
+    }
+  ]
+}
