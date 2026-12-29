@@ -1,0 +1,5 @@
+id,username,employeeId,firstname,lastname,preferredName,email,department,location,employeeType,company,description,status
+"1","arun.kumar","EMP101","Arun","Kumar","Arun","arun.kumar@company.com","IT","Chennai","Employee","ABC Technologies","Employee - IT","active"
+"2","priya.sharma","EMP102","Priya","Sharma","Priya","priya.sharma@company.com","HR","Bengaluru","Employee","ABC Technologies","Employee - HR","active"
+"3","rahul.raj","EMP103","Rahul","Raj","Rahul","rahul.raj@external.company.com","Finance","Hyderabad","Contractor","ABC Technologies","Contractor - Finance","active"
+"4","hariharan.mani","CDW112","Hari","Haran","Hari","Hariharan.mani@cdw11.com","IT","Chennai","FTE","CDW","FTE-CHENNAI","ACTIVE"

@@ -29,7 +29,7 @@
     <div class="status"><span class="dot" id="apiDot"></span><span id="apiStatus">Connecting to API…</span></div>
   </header>
   <section class="hero">
-    <div><h2>Employees</h2><p>View and manage the employee records exposed by your JSON Server API.</p></div>
+    <div><h2>Employees</h2><p>View and manage employee records stored in Supabase.</p></div>
     <button class="btn" id="addBtn">＋ Add employee</button>
   </section>
   <section class="stats">
@@ -53,7 +53,7 @@
         <tbody id="employeeRows"><tr><td colspan="7" class="empty">Loading employees…</td></tr></tbody>
       </table>
     </div>
-    <div class="footer"><span id="resultCount">Loading…</span><span>API endpoint: <strong>/employees</strong></span></div>
+    <div class="footer"><span id="resultCount">Loading…</span><span>Database: <strong>Supabase · public.employee</strong></span></div>
   </main>
 </div>
 
@@ -61,7 +61,7 @@
   <form id="employeeForm">
     <div class="modal-head"><h3 id="dialogTitle">Add employee</h3><button type="button" class="btn secondary small" id="closeX">✕</button></div>
     <div class="modal-body">
-      <p class="notice">Use this page with dummy practice data. Changes are written to your JSON Server database.</p>
+      <p class="notice">Practice directory connected to Supabase. Use dummy data only unless access is protected.</p>
       <input type="hidden" id="recordId">
       <div class="form-grid" id="formFields"></div>
     </div>
@@ -69,7 +69,15 @@
   </form>
 </dialog>
 <script>
-const API = `${location.origin}/employees`;
+// Supabase project configuration. The publishable key is intended for browser use.
+const SUPABASE_URL = "https://diibiemcerymeeuxbsay.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_vNjCFD3izUvhWTXLNMfRVA_u83z_2Ug";
+const TABLE_URL = `${SUPABASE_URL}/rest/v1/employee`;
+const API_HEADERS = {
+  "apikey": SUPABASE_PUBLISHABLE_KEY,
+  "Authorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+  "Content-Type": "application/json"
+};
 const fields = [
   ["username","Username"],["employeeId","Employee ID"],["firstname","First name"],["lastname","Last name"],
   ["preferredName","Preferred name"],["email","Email"],["department","Department"],["location","Location"],
@@ -80,18 +88,27 @@ const $ = id => document.getElementById(id);
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function setApi(ok, message){$("apiDot").classList.toggle("ok",ok);$("apiStatus").textContent=message;}
 async function request(url, options={}) {
-  const response = await fetch(url,{headers:{"Content-Type":"application/json",...(options.headers||{})},...options});
-  if(!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+  const response = await fetch(url, {
+    ...options,
+    headers: { ...API_HEADERS, "Prefer": "return=representation", ...(options.headers || {}) }
+  });
+  if(!response.ok) {
+    let detail = `${response.status} ${response.statusText}`;
+    try { const body = await response.json(); detail = body.message || body.details || body.hint || body.code || detail; }
+    catch (_) {}
+    throw new Error(detail);
+  }
   if(response.status===204) return null;
-  return response.json();
+  const text = await response.text();
+  return text ? JSON.parse(text) : null;
 }
 async function loadEmployees(){
   try{
-    employees = await request(API);
+    employees = await request(`${TABLE_URL}?select=*&order=username.asc`);
     if(!Array.isArray(employees)) throw new Error("API did not return an employee array");
     setApi(true,"API connected");
     updateFilters(); render();
-  }catch(err){setApi(false,"API unavailable");$("employeeRows").innerHTML=`<tr><td colspan="7" class="empty">Could not load /employees. Start JSON Server on port 3000, then refresh.<br><small>${esc(err.message)}</small></td></tr>`;$("resultCount").textContent="Connection failed";}
+  }catch(err){setApi(false,"API unavailable");$("employeeRows").innerHTML=`<tr><td colspan="7" class="empty">Could not load employee records from Supabase. Check your table, key, and RLS policies.<br><small>${esc(err.message)}</small></td></tr>`;$("resultCount").textContent="Connection failed";}
 }
 function updateFilters(){
   const current=$("departmentFilter").value;
@@ -131,16 +148,16 @@ $("search").addEventListener("input",render);$("departmentFilter").addEventListe
 $("employeeRows").addEventListener("click",async event=>{
   const edit=event.target.closest("[data-edit]"), del=event.target.closest("[data-delete]");
   if(edit){const record=employees.find(e=>String(e.id)===edit.dataset.edit);if(record)openDialog(record);}
-  if(del){const record=employees.find(e=>String(e.id)===del.dataset.delete);if(record&&confirm(`Delete ${record.username||record.employeeId||"this employee"}?`)){try{await request(`${API}/${encodeURIComponent(record.id)}`,{method:"DELETE"});await loadEmployees();}catch(err){alert("Delete failed: "+err.message);}}}
+  if(del){const record=employees.find(e=>String(e.id)===del.dataset.delete);if(record&&confirm(`Delete ${record.username||record.employeeId||"this employee"}?`)){try{await request(`${TABLE_URL}?id=eq.${encodeURIComponent(record.id)}`,{method:"DELETE"});await loadEmployees();}catch(err){alert("Delete failed: "+err.message);}}}
 });
 $("employeeForm").addEventListener("submit",async event=>{
   event.preventDefault();const id=$("recordId").value;const data={};
   for(const [key] of fields)data[key]=$(("f_"+key)).value.trim();
   try{
-    if(id){await request(`${API}/${encodeURIComponent(id)}`,{method:"PATCH",body:JSON.stringify(data)});}
-    else{await request(API,{method:"POST",body:JSON.stringify(data)});}
+    if(id){await request(`${TABLE_URL}?id=eq.${encodeURIComponent(id)}`,{method:"PATCH",body:JSON.stringify(data)});}
+    else{data.id = crypto.randomUUID(); await request(TABLE_URL,{method:"POST",body:JSON.stringify(data)});}
     $("employeeDialog").close();await loadEmployees();
-  }catch(err){alert("Save failed: "+err.message);}
+  }catch(err){alert("Save failed: "+err.message+"\n\nIf this is a new Supabase setup, run the RLS policy SQL supplied with this project.");}
 });
 loadEmployees();
 </script>
